@@ -1,0 +1,352 @@
+<app-flow-steps [pasoActual]="pasoActual()" />
+
+<main class="layout">
+  <section class="main-card">
+    @if (pasoActual() === 'busqueda') {
+      <div class="panel">
+        <div class="panel-header">
+          <p class="eyebrow">Paso 1</p>
+          <h2>Buscar mascota en la red</h2>
+          <p>
+            Ingrese microchip, nombre de mascota / nombre o correo del propietario. El sistema solo mostrará coincidencia limitada antes de la autorización.
+          </p>
+        </div>
+
+        <label class="form-field">
+          <span>Criterio de búsqueda</span>
+          <div class="input-with-action">
+            <input
+              type="text"
+              [ngModel]="criterioBusqueda()"
+              (ngModelChange)="criterioBusqueda.set($event)"
+              placeholder="Ej: MICRO-778899"
+            />
+            <button
+              class="voice-btn"
+              [class.listening]="estaEscuchando()"
+              type="button"
+              title="Búsqueda por sonido"
+              (click)="activarBusquedaVoz()"
+            >
+              🎤
+            </button>
+          </div>
+        </label>
+
+        @if (mensajeBusqueda()) {
+          <div class="alert danger">{{ mensajeBusqueda() }}</div>
+        }
+
+        <div class="hint-card">
+          <strong>Datos demo</strong>
+          <p>Pruebe con <code>MICRO-778899</code>, <code>Luna</code> o <code>juan&#64;email.com</code>.</p>
+        </div>
+
+        <button class="primary-btn" type="button" [disabled]="!puedeBuscar()" (click)="buscarMascota()">
+          Buscar mascota
+        </button>
+      </div>
+    }
+
+    @if (pasoActual() === 'coincidencia') {
+      <div class="panel">
+        @if (!mascota()) {
+          <div class="alert info">Se encontraron múltiples coincidencias registradas en la red. Seleccione la correcta para proceder:</div>
+          
+          <div style="display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0;">
+            @for (item of coincidencias(); track item.mascota.id) {
+              <article class="pet-card restricted selectable-card" 
+                       (click)="!item.mascota.yaRegistrada && seleccionarMascotaCoincidencia(item)" 
+                       [style.cursor]="item.mascota.yaRegistrada ? 'not-allowed' : 'pointer'"
+                       [style.opacity]="item.mascota.yaRegistrada ? '0.65' : '1'"
+                       style="border: 1px solid #ddd; transition: border-color 0.2s; padding: 1rem; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                  <div style="display: flex; gap: 1rem; align-items: center;">
+                    <div class="avatar">🐶</div>
+                    <div style="text-align: left;">
+                      <h3 style="margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                        {{ item.mascota.nombre }}
+                        @if (item.mascota.yaRegistrada) {
+                          <span style="font-size: 0.75rem; background-color: #e2e8f0; color: #475569; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: normal;">Ya registrada aquí</span>
+                        }
+                      </h3>
+                      <p style="margin: 0.2rem 0; font-size: 0.9rem; color: #666;">
+                        {{ item.mascota.especie }} · {{ item.mascota.raza }} · {{ item.mascota.sexo }}
+                      </p>
+                      <p style="margin: 0; font-size: 0.85rem; color: #888;">
+                        Propietario: {{ item.propietario.nombre }} ({{ item.propietario.correoMasked }})
+                      </p>
+                    </div>
+                  </div>
+                  @if (item.mascota.yaRegistrada) {
+                    <button class="secondary-btn" type="button" disabled style="background-color: #f1f5f9; color: #94a3b8; border-color: #e2e8f0;">🔒 Registrada</button>
+                  } @else {
+                    <button class="secondary-btn" type="button">Seleccionar</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+
+          <div class="actions">
+            <button class="secondary-btn" type="button" (click)="reiniciarFlujo()">
+              Cancelar y volver a buscar
+            </button>
+          </div>
+        } @else {
+          <div class="alert info">Se seleccionó una mascota registrada en la red.</div>
+
+          @if (mascota(); as pet) {
+            <article class="pet-card restricted">
+              <div class="avatar">🐶</div>
+              <div>
+                <p class="eyebrow">Coincidencia limitada</p>
+                <h2>{{ pet.nombre }}</h2>
+                <p>{{ pet.especie }} · {{ pet.raza }} · {{ pet.sexo }}</p>
+                <p>Microchip: {{ pet.microchipMasked }}</p>
+                @if (propietario(); as owner) {
+                  <p>Propietario: {{ owner.nombre }} ({{ owner.correoMasked }})</p>
+                }
+              </div>
+            </article>
+          
+
+            <section class="privacy-box">
+              <h3>Información protegida antes del consentimiento</h3>
+              <p>
+                La veterinaria solicitante todavía no puede ver historial clínico, veterinaria origen, facturas, notas internas ni lista completa de mascotas del propietario.
+              </p>
+            </section>
+
+            <div class="actions">
+              @if (pet.yaRegistrada) {
+                <button class="primary-btn" type="button" disabled style="background-color: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; cursor: not-allowed;">
+                  Ya registrada en esta veterinaria
+                </button>
+              } @else {
+                <button class="primary-btn" type="button" (click)="solicitarOtp()">
+                  Solicitar autorización por OTP
+                </button>
+              }
+              @if (coincidencias().length > 1) {
+                <button class="secondary-btn" type="button" (click)="mascota.set(null); propietario.set(null);">
+                  Volver a la lista
+                </button>
+              } @else {
+                <button class="secondary-btn" type="button" (click)="reiniciarFlujo()">
+                  Cancelar
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+    }
+
+    @if (pasoActual() === 'otp-enviado') {
+      <div class="panel">
+        @if (propietario(); as owner) {
+          <div class="alert success">
+            Se envió un código OTP al correo {{ owner.correoMasked }}.
+          </div>
+        }
+
+        <div class="panel-header">
+          <p class="eyebrow">Paso 3</p>
+          <h2>Validar autorización del propietario</h2>
+          <p>
+            El código vence en 10 minutos, es de un solo uso y permite crear un consentimiento con alcance limitado.
+          </p>
+        </div>
+
+        <div class="otp-card">
+          <span>OTP demo</span>
+          <strong>{{ otpDemo() }}</strong>
+        </div>
+
+        <label class="form-field">
+          <span>Código OTP</span>
+          <input
+            type="text"
+            maxlength="6"
+            inputmode="numeric"
+            [ngModel]="otpIngresado()"
+            (ngModelChange)="otpIngresado.set($event)"
+            placeholder="Ingrese el código de 6 dígitos"
+          />
+        </label>
+
+        <section class="scope-card">
+          <h3>Alcance autorizado por defecto</h3>
+          <ul>
+            <li>Datos básicos de la mascota.</li>
+            <li>Contacto mínimo del propietario.</li>
+            <li>Vacunas y documentos sanitarios.</li>
+            <li>Alergias, condiciones críticas y medicación activa.</li>
+            <li>Resumen clínico, no historial completo.</li>
+          </ul>
+        </section>
+
+        <div class="actions">
+          <button class="primary-btn" type="button" [disabled]="!puedeValidarOtp()" (click)="validarOtp()">
+            Validar OTP y autorizar
+          </button>
+          <button class="secondary-btn" type="button" (click)="reiniciarFlujo()">
+            Cancelar solicitud
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (pasoActual() === 'rechazado') {
+      <div class="panel">
+        <div class="alert danger">El código ingresado no es válido o ha expirado.</div>
+        <h2>Autorización rechazada</h2>
+        <p>Verifique el código con el propietario o solicite uno nuevo.</p>
+
+        @if (auditoria(); as log) {
+          <div class="audit-box">
+            <strong>Auditoría:</strong> {{ log.fecha }} · {{ log.accion }} · Resultado: {{ log.resultado }}.
+          </div>
+        }
+
+        <div class="actions">
+          <button class="primary-btn" type="button" (click)="intentarNuevamente()">
+            Intentar nuevamente
+          </button>
+          <button class="secondary-btn" type="button" (click)="reiniciarFlujo()">
+            Volver a buscar
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (pasoActual() === 'autorizado') {
+      <div class="panel">
+        <div class="alert success">
+          Autorización validada. La mascota fue vinculada a esta veterinaria con información compartible.
+        </div>
+
+        @if (mascota(); as pet) {
+          <article class="pet-card profile">
+            <div class="avatar large">🐶</div>
+            <div>
+              <p class="eyebrow">Ficha compartida</p>
+              <h2>{{ pet.nombre }}</h2>
+              <p>{{ pet.especie }} · {{ pet.raza }} · {{ pet.sexo }}</p>
+              <p>Microchip: {{ pet.microchip }}</p>
+            </div>
+          </article>
+        }
+
+        <div class="grid">
+          @if (propietario(); as owner) {
+            <article class="info-card">
+              <h3>Propietario</h3>
+              <p>{{ owner.nombre }} ({{ owner.correoMasked }})</p>
+              <p>{{ owner.telefonoMasked }}</p>
+            </article>
+          }
+
+          @if (informacionCompartida(); as info) {
+            <article class="info-card">
+              <h3>Alergias</h3>
+              @for (item of info.alergias; track item) {
+                <p>{{ item }}</p>
+              }
+            </article>
+
+            <article class="info-card">
+              <h3>Condiciones</h3>
+              @for (item of info.condiciones; track item) {
+                <p>{{ item }}</p>
+              }
+            </article>
+
+            <article class="info-card">
+              <h3>Medicación</h3>
+              @for (item of info.medicacion; track item) {
+                <p>{{ item }}</p>
+              }
+            </article>
+          }
+        </div>
+
+        @if (informacionCompartida(); as info) {
+          <section class="shared-section">
+            <h3>Vacunas compartidas</h3>
+            <div class="table">
+              <div class="table-row header">
+                <span>Vacuna</span>
+                <span>Aplicación</span>
+                <span>Próxima dosis</span>
+                <span>Lote</span>
+              </div>
+              @for (vacuna of info.vacunas; track vacuna.nombre) {
+                <div class="table-row">
+                  <span>{{ vacuna.nombre }}</span>
+                  <span>{{ vacuna.fechaAplicacion | date:'dd/MMM/yyyy' | lowercase }}</span>
+                  <span>{{ vacuna.proximaDosis | date:'dd/MMM/yyyy' | lowercase }}</span>
+                  <span>{{ vacuna.lote }}</span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="shared-section">
+            <h3>Resumen clínico autorizado</h3>
+            <p>{{ info.resumenClinico }}</p>
+          </section>
+
+          <section class="shared-section">
+            <h3>Documentos compartibles</h3>
+            <div class="chips">
+              @for (doc of info.documentos; track doc) {
+                <span>{{ doc }}</span>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="restricted-section">
+          <h3>Información no compartida</h3>
+          <ul>
+            <li>Notas privadas de la veterinaria anterior.</li>
+            <li>Facturas, precios, pagos y saldos.</li>
+            <li>Comentarios administrativos o comerciales.</li>
+            <li>Historial completo no autorizado.</li>
+            <li>Lista de clientes o pacientes de otra veterinaria.</li>
+          </ul>
+        </section>
+
+        @if (consentimiento(); as consent) {
+          <section class="technical-box">
+            <h3>Consentimiento creado</h3>
+            <pre>{{ consent | json }}</pre>
+          </section>
+        }
+
+        @if (auditoria(); as log) {
+          <div class="audit-box">
+            <strong>Auditoría:</strong> {{ log.fecha }} · {{ log.usuario }} · {{ log.accion }} · Resultado: {{ log.resultado }}.
+          </div>
+        }
+
+        <button class="secondary-btn" type="button" (click)="reiniciarFlujo()">
+          Simular otro acceso
+        </button>
+      </div>
+    }
+  </section>
+
+  <aside class="side-panel">
+    <h3>Reglas de confidencialidad</h3>
+    <ul>
+      <li>Antes del OTP solo se muestra información mínima.</li>
+      <li>El consentimiento tiene alcance y vigencia.</li>
+      <li>La veterinaria no ve la base completa de otra clínica.</li>
+      <li>Las notas internas y facturación no se comparten.</li>
+      <li>Todo acceso queda auditado.</li>
+    </ul>
+  </aside>
+</main>

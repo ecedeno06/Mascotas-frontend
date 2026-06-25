@@ -1,0 +1,35 @@
+<header class="hero">
+  <div>
+    <p class="eyebrow">VetRed · Red veterinaria</p>
+    <h1>Gestión de Afiliaciones</h1>
+    <p class="hero-text">
+      Seleccione el tipo de afiliación: validar una mascota existente en la red mediante OTP o registrar una nueva mascota/propietario.
+    </p>
+  </div>
+</header>
+
+<div class="sub-tabs-wrapper">
+  <nav class="sub-tabs-container">
+    <button 
+      class="sub-tab-btn" 
+      [class.active]="subTabActual() === 'otp'" 
+      (click)="subTabActual.set('otp')">
+      Validación OTP (Mascota en Red)
+    </button>
+    <button 
+      class="sub-tab-btn" 
+      [class.active]="subTabActual() === 'registro'" 
+      (click)="subTabActual.set('registro')">
+      Nueva Afiliación (Mascota Nueva)
+    </button>
+  </nav>
+</div>
+
+<div class="sub-tab-content">
+  @if (subTabActual() === 'otp') {
+    <app-afiliacion-otp />
+  } @else {
+    <app-afiliacion-registro />
+  }
+</div>
+

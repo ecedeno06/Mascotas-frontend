@@ -1,0 +1,72 @@
+@startuml Flujo_Validacion_OTP
+skinparam style strictuml
+skinparam ResponseMessageBackgroundColor #FEFEFE
+skinparam ParticipantBackgroundColor #FADBD8
+skinparam ActorBackgroundColor #D5F5E3
+
+actor Veterinario
+participant "AfiliacionOtpComponent\n(app-afiliacion-otp)" as OTP
+participant "MascotaAccessService\n(Injectable)" as Service
+
+== 1. Búsqueda de Mascota ==
+Veterinario -> OTP : Ingresa criterio (ej: MICRO-778899) y clic en "Buscar"
+activate OTP
+OTP -> Service : buscarMascota("MICRO-778899")
+activate Service
+Service --> OTP : Retorna ResultadoBusqueda (MascotaCoincidencia + PropietarioResumen)
+deactivate Service
+OTP -> OTP : mascota.set(), propietario.set()
+OTP -> OTP : pasoActual.set('coincidencia')
+OTP --> Veterinario : Muestra datos mínimos (nombre, microchip enmascarado)
+deactivate OTP
+
+== 2. Solicitud de OTP ==
+Veterinario -> OTP : Clic en "Solicitar autorización por OTP"
+activate OTP
+OTP -> Service : enviarOtp()
+activate Service
+Service --> OTP : Retorna (otpDemo: "734921", vence: 10 min)
+deactivate Service
+OTP -> OTP : otpDemo.set("734921"), pasoActual.set('otp-enviado')
+OTP --> Veterinario : Envía simulación de correo e input para OTP
+deactivate OTP
+
+== 3. Validación de OTP (Caso Exitoso) ==
+Veterinario -> OTP : Ingresa OTP "734921" y clic en "Validar"
+activate OTP
+OTP -> Service : validarOtp("734921")
+activate Service
+Service --> OTP : Retorna true (Válido)
+deactivate Service
+OTP -> Service : obtenerInformacionCompartida()
+activate Service
+Service --> OTP : Retorna InformacionCompartida (vacunas, alergias, notas...)
+deactivate Service
+OTP -> Service : crearConsentimiento(mascotaId, propietarioId)
+activate Service
+Service --> OTP : Retorna ConsentimientoSimulado (activo, alcance, vencimiento)
+deactivate Service
+OTP -> Service : crearAuditoria("autorizado")
+activate Service
+Service --> OTP : Retorna AuditoriaAcceso
+deactivate Service
+OTP -> OTP : consentimiento.set(), informacionCompartida.set(), auditoria.set()
+OTP -> OTP : pasoActual.set('autorizado')
+OTP --> Veterinario : Despliega Ficha Médica Completa y datos técnicos
+deactivate OTP
+
+== Alternativa: Validación de OTP (Caso Fallido) ==
+Veterinario -> OTP : Ingresa OTP incorrecto (ej: "000000") y clic en "Validar"
+activate OTP
+OTP -> Service : validarOtp("000000")
+activate Service
+Service --> OTP : Retorna false (Inválido)
+deactivate Service
+OTP -> Service : crearAuditoria("rechazado")
+activate Service
+Service --> OTP : Retorna AuditoriaAcceso
+deactivate Service
+OTP -> OTP : auditoria.set(), pasoActual.set('rechazado')
+OTP --> Veterinario : Muestra pantalla de error/rechazo
+deactivate OTP
+@endum

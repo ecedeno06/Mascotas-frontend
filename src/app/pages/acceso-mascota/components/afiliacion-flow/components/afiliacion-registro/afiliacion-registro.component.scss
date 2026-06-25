@@ -1,0 +1,219 @@
+@use '../../../../acceso-mascota.shared';
+
+.form-section {
+  background: var(--surface-raised);
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: var(--primary-color);
+    font-weight: 800;
+  }
+
+  &.highlight {
+    background: rgba(var(--primary-rgb), 0.08);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-field {
+    max-width: 100%;
+    margin: 0.75rem 0;
+  }
+}
+
+.small-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.invitation-details {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  background: var(--surface-color);
+  border-radius: 12px;
+  border: 1px dashed rgba(var(--primary-rgb), 0.4);
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    span {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    strong {
+      color: var(--primary-color);
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.pet-form {
+  border-left: 4px solid var(--accent-color);
+}
+
+.registration-form {
+  margin-top: 1.5rem;
+  animation: slideUp 0.3s ease-out;
+}
+
+.search-section {
+  .form-field {
+    max-width: 100%;
+  }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.searchable-select-wrapper {
+  position: relative;
+  width: 100%;
+
+  .searchable-select-input {
+    width: 100%;
+    padding: 0.9rem 2.5rem 0.9rem 1.15rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    outline: none;
+    background: var(--surface-raised);
+    color: var(--text-main);
+    transition: all 0.2s ease;
+
+    &:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2);
+    }
+  }
+
+  .dropdown-arrow {
+    position: absolute;
+    right: 1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      color: var(--primary-color);
+    }
+
+    &.open {
+      transform: translateY(-50%) rotate(180deg);
+      color: var(--primary-color);
+    }
+  }
+
+  .dropdown-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--surface-color);
+    border: 1px solid rgba(var(--primary-rgb), 0.45);
+    border-radius: 16px;
+    box-shadow: 
+      0 12px 30px -10px rgba(0, 0, 0, 0.7),
+      0 4px 10px -5px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1000;
+    padding: 0.5rem 0;
+    margin: 0;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-raised) var(--surface-color);
+    animation: slideDropdown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--surface-color);
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--surface-raised);
+      border-radius: 10px;
+      border: 1px solid var(--surface-color);
+    }
+
+    li {
+      padding: 0.7rem 1.15rem;
+      margin: 0.2rem 0.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      position: relative;
+      transition: all 0.15s ease;
+
+      &:hover {
+        background: rgba(var(--primary-rgb), 0.12);
+        color: var(--text-main);
+      }
+
+      &.selected {
+        background: rgba(var(--primary-rgb), 0.2);
+        color: #ffffff;
+        font-weight: 700;
+        
+        &:after {
+          content: '✓';
+          position: absolute;
+          right: 1.15rem;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--primary-color);
+          font-weight: bold;
+        }
+      }
+    }
+
+    .no-results {
+      padding: 1.25rem 1rem;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      cursor: default;
+
+      &:hover {
+        background: transparent;
+        color: var(--text-muted);
+      }
+    }
+  }
+}
+
+@keyframes slideDropdown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+

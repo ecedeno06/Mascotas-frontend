@@ -1,0 +1,39 @@
+<header class="hero">
+  <div>
+    <p class="eyebrow">VetRed · Gestión de pacientes</p>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="main-card">
+    
+    <app-mascotas-list
+      [mascotasAfiliadas]="mascotasAfiliadas()"
+      [mascotaActualId]="mascotaSeleccionada()?.id ?? null"
+      (mascotaSeleccionada)="seleccionarMascota($event)"
+      (gestionarPropietarioSolicitado)="gestionarPropietario($event)"
+    />
+
+    @if (mascotaSeleccionada(); as pet) {
+      <app-mascota-detail [mascota]="pet" (cerrar)="cerrarDetalle()" />
+    }
+  </section>
+
+  <aside class="side-panel">
+    <h3>Resumen de Afiliación</h3>
+    <p>Total mascotas: <strong>{{ totalMascotas() }}</strong></p>
+    <ul>
+      <li><strong>Origen:</strong> Mascotas registradas inicialmente en esta clínica.</li>
+      <li><strong>Afiliada:</strong> Mascotas de la red con acceso autorizado por el propietario.</li>
+    </ul>
+    <button class="primary-btn full-width" type="button" (click)="registrarNuevaMascota()">
+      Registrar Nueva Mascota
+    </button>
+
+    @if (mostrarRegistro()) {
+      <button class="secondary-btn full-width" type="button" style="margin-top: 1rem;">
+        Buscar Propietario
+      </button>
+    }
+  </aside>
+</main>

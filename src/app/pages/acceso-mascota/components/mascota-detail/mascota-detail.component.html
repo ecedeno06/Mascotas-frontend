@@ -1,0 +1,138 @@
+@let pet = mascota();
+
+<article class="pet-details-container animate-in">
+  <div class="details-header">
+    <div class="pet-summary">
+      <span class="avatar">🐶</span>
+      <div>
+        <h3>Detalles de {{ pet.nombre }}</h3>
+        <p>{{ pet.especie }} · {{ pet.raza }} · Microchip: {{ pet.microchip }}</p>
+      </div>
+    </div>
+
+    <button class="close-btn" type="button" (click)="cerrar.emit()">✕</button>
+  </div>
+
+  <nav class="sub-tabs">
+    <button type="button" [class.active]="tabDetalle() === 'datos'" (click)="tabDetalle.set('datos')">Datos Mascota</button>
+    <button type="button" [class.active]="tabDetalle() === 'vacunas'" (click)="tabDetalle.set('vacunas')">Vacunas</button>
+    <button type="button" [class.active]="tabDetalle() === 'diagnosticos'" (click)="tabDetalle.set('diagnosticos')">Diagnósticos</button>
+    <button type="button" [class.active]="tabDetalle() === 'notas'" (click)="tabDetalle.set('notas')">Notas</button>
+    <button type="button" [class.active]="tabDetalle() === 'alergias'" (click)="tabDetalle.set('alergias')">Alergias</button>
+    <button type="button" [class.active]="tabDetalle() === 'citas'" (click)="tabDetalle.set('citas')">Citas</button>
+  </nav>
+
+  <div class="sub-tab-content">
+    @if (tabDetalle() === 'datos') {
+      <div class="details-section">
+        <h4>Información de la Mascota</h4>
+        <div class="info-grid">
+          <div class="info-item"><span>Nombre</span><strong>{{ pet.nombre }}</strong></div>
+          <div class="info-item"><span>Especie</span><strong>{{ pet.especie }}</strong></div>
+          <div class="info-item"><span>Raza</span><strong>{{ pet.raza }}</strong></div>
+          <div class="info-item"><span>Microchip</span><strong>{{ pet.microchip }}</strong></div>
+          <div class="info-item"><span>Estado</span><strong>{{ pet.estado }}</strong></div>
+          <div class="info-item"><span>Fecha Afiliación</span><strong>{{ pet.fechaAfiliacion }}</strong></div>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h4>Información del Propietario</h4>
+        <div class="info-grid">
+          <div class="info-item"><span>Propietario</span><strong>{{ pet.propietario }}</strong></div>
+          <div class="info-item"><span>Correo</span><strong>{{ pet.propietario.toLowerCase().replace(' ', '.') }}&#64;email.com</strong></div>
+          <div class="info-item"><span>Teléfono</span><strong>+57 321 000 0000</strong></div>
+        </div>
+      </div>
+
+      @if (pet.estado === 'Origen') {
+        <div class="buscar-propietario secondary-action">
+          <p class="small-text">¿Desea buscar otro propietario para vinculación?</p>
+          <div class="input-with-action">
+            <input
+              type="email"
+              [ngModel]="correoPropietario()"
+              (ngModelChange)="correoPropietario.set($event)"
+              placeholder="propietario@email.com"
+              (keyup.enter)="buscarPropietario()"
+            />
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="!puedeBuscarPropietario()"
+              (click)="buscarPropietario()"
+            >
+              Buscar
+            </button>
+          </div>
+        </div>
+      }
+    }
+
+    @if (tabDetalle() === 'vacunas') {
+      <div class="vacunas-toolbar">
+        <button class="primary-btn" type="button">Agregar</button>
+      </div>
+
+      @if (cargandoVacunas()) {
+        <div class="empty-tab">
+          <p>Cargando vacunas...</p>
+        </div>
+      } @else {
+        @if (vacunas().length > 0) {
+          <div class="table" style="margin-top: 1rem;">
+            <div class="table-row header">
+              <span>Vacuna</span>
+              <span>Aplicación</span>
+              <span>Próxima dosis</span>
+              <span>Lote</span>
+            </div>
+            @for (vacuna of vacunas(); track vacuna.nombre) {
+              <div class="table-row">
+                <span class="mascot-name" style="font-weight: 600; text-align: left;">{{ vacuna.nombre }}</span>
+                <span>{{ vacuna.fechaAplicacion | date:'dd/MMM/yyyy' | lowercase }}</span>
+                <span>{{ vacuna.proximaDosis | date:'dd/MMM/yyyy' | lowercase }}</span>
+                <span><code>{{ vacuna.lote }}</code></span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-tab">
+            <p>No hay vacunas registradas recientemente para esta mascota o no están autorizadas.</p>
+          </div>
+        }
+      }
+    }
+
+    @if (tabDetalle() === 'diagnosticos') {
+      <div class="diagnosticos-toolbar">
+        <button class="primary-btn" type="button">Agregar</button>
+        <button class="primary-btn" type="button">Salvar</button>
+      </div>
+
+      <div class="empty-tab">
+        <p>No hay diagnósticos previos registrados.</p>
+      </div>
+    }
+
+    @if (tabDetalle() === 'notas') {
+      <div class="doctor-notes">
+        <blockquote>
+          "Paciente con buen estado general. Se recomienda control anual de vacunas."
+        </blockquote>
+      </div>
+    }
+
+    @if (tabDetalle() === 'alergias') {
+      <div class="chips">
+        <span>Ninguna conocida</span>
+      </div>
+    }
+
+    @if (tabDetalle() === 'citas') {
+      <div class="empty-tab">
+        <p>No hay citas programadas próximamente.</p>
+      </div>
+    }
+  </div>
+</article>

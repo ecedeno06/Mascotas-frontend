@@ -1,0 +1,59 @@
+@use '../../acceso-mascota.shared';
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sub-tabs-wrapper {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  margin-bottom: 2rem;
+}
+
+.sub-tabs-container {
+  display: flex;
+  gap: 0.5rem;
+  background: var(--surface-color);
+  padding: 0.4rem;
+  border-radius: 14px;
+  width: fit-content;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.sub-tab-btn {
+  padding: 0.7rem 1.4rem;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    background: var(--surface-raised);
+    color: var(--primary-color);
+    border-color: var(--border-color);
+  }
+
+  &.active {
+    background: var(--surface-raised);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+.sub-tab-content {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

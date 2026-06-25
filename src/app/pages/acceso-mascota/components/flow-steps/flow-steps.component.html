@@ -1,0 +1,8 @@
+<nav class="flow-steps" aria-label="Pasos del flujo">
+  @for (paso of pasos; track paso.id) {
+    <div class="step" [class.active]="pasoActual() === paso.id">
+      <span>{{ paso.numero }}</span>
+      {{ paso.label }}
+    </div>
+  }
+</nav>

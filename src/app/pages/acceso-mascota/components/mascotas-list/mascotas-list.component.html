@@ -1,0 +1,79 @@
+<div class="panel">
+  <div class="table-filters">
+    <label class="form-field">
+      <span>Filtrar mascotas</span>
+      <div class="input-with-action">
+        <input
+          type="text"
+          [ngModel]="filtroMascotas()"
+          (ngModelChange)="filtroMascotas.set($event)"
+          placeholder="Nombre, propietario o microchip..."
+        />
+        <button
+          class="voice-btn"
+          [class.listening]="estaEscuchando()"
+          type="button"
+          title="Búsqueda por sonido"
+          (click)="activarBusquedaVoz()"
+        >
+          🎤
+        </button>
+      </div>
+    </label>
+  </div>
+
+  <div class="table mascot-table">
+    <div class="table-row header">
+      <span>Nombre</span>
+      <span>Especie/Raza</span>
+      <span>Propietario</span>
+      <span>Microchip</span>
+      <span>Estado</span>
+      <span class="actions-cell">Acciones</span>
+    </div>
+
+    @for (mascota of mascotasFiltradas(); track mascota.id) {
+      <div
+        class="table-row selectable"
+        [class.selected]="mascotaActualId() === mascota.id"
+        (click)="seleccionarMascota(mascota)"
+      >
+        <span class="mascot-name">{{ mascota.nombre }}</span>
+        <span>{{ mascota.especie }} <small>({{ mascota.raza }})</small></span>
+        <span>{{ mascota.propietario }}</span>
+        <span><code>{{ mascota.microchip }}</code></span>
+        <span>
+          <span
+            class="badge"
+            [class.origin]="mascota.estado === 'Origen'"
+            [class.affiliated]="mascota.estado === 'Afiliada'"
+          >
+            {{ mascota.estado }}
+          </span>
+        </span>
+        <span class="actions-cell">
+          @if (mascota.estado === 'Origen') {
+            <button
+              class="action-btn"
+              type="button"
+              title="Editar información del propietario"
+              (click)="$event.stopPropagation(); gestionarPropietario(mascota)"
+            >
+              👤 Editar
+            </button>
+          } @else {
+            <button class="action-btn ghost" type="button" disabled title="No permitido para registros externos">
+              🔒 Bloqueado
+            </button>
+          }
+        </span>
+      </div>
+    }
+
+    @if (mascotasFiltradas().length === 0) {
+      <div class="empty-state">
+        <p>No se encontraron mascotas que coincidan con el filtro.</p>
+      </div>
+    }
+  </div>
+</div>

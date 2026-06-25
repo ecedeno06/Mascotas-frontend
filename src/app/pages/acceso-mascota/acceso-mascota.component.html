@@ -1,0 +1,138 @@
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🏥</span>
+      <span class="brand-text">VetNet</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button
+        type="button"
+        [class.active]="seccionActual() === 'mascotas'"
+        (click)="seccionActual.set('mascotas')"
+      >
+        <span class="nav-icon">🐾</span>
+        <span class="nav-label">Mascotas</span>
+      </button>
+
+      <button
+        type="button"
+        [class.active]="seccionActual() === 'afiliaciones'"
+        (click)="seccionActual.set('afiliaciones')"
+      >
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">Afiliaciones</span>
+      </button>
+
+      <button
+        type="button"
+        [class.active]="seccionActual() === 'propietarios'"
+        (click)="seccionActual.set('propietarios')"
+      >
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Propietarios</span>
+      </button>
+
+      <div class="nav-separator">
+        <span>Catálogos</span>
+      </div>
+
+      <button
+        type="button"
+        [class.active]="seccionActual() === 'vacunas'"
+        (click)="seccionActual.set('vacunas')"
+      >
+        <span class="nav-icon">💉</span>
+        <span class="nav-label">Vacunas</span>
+      </button>
+
+      <button
+        type="button"
+        [class.active]="seccionActual() === 'especies'"
+        (click)="seccionActual.set('especies')"
+      >
+        <span class="nav-icon">🧬</span>
+        <span class="nav-label">Especies / Razas</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="footer-btn logout-btn" type="button" (click)="cerrarSesion()">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Cerrar Sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-wrapper">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 class="topbar-title">
+          @switch (seccionActual()) {
+            @case ('mascotas') { 🐾 Mascotas }
+            @case ('afiliaciones') { 🤝 Afiliaciones }
+            @case ('propietarios') { 👤 Propietarios }
+            @case ('vacunas') { 💉 Catálogo de Vacunas }
+            @case ('especies') { 🧬 Especies / Razas }
+          }
+        </h2>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="topbar-btn" type="button" (click)="toggleTheme()" title="Cambiar tema">
+          {{ isDark() ? '☀️' : '🌙' }}
+        </button>
+        <button class="topbar-btn" type="button" title="Notificaciones">
+          🔔
+        </button>
+        <div class="topbar-user">
+          <span class="user-avatar">👤</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main class="main-content page-shell">
+      @switch (seccionActual()) {
+        @case ('mascotas') {
+          <app-mascotas-tab />
+        }
+        @case ('afiliaciones') {
+          <app-afiliacion-flow />
+        }
+        @case ('propietarios') {
+          <app-propietarios-tab />
+        }
+        @case ('vacunas') {
+          <app-vacunas-catalogo-tab />
+        }
+        @case ('especies') {
+          <app-especies-razas-tab />
+        }
+      }
+    </main>
+  </div>
+
+  <!-- MODAL DE ADVERTENCIA DE EXPIRACION DE SESION -->
+  @if (showExpiryWarning()) {
+    <div class="session-modal-overlay">
+      <div class="session-modal">
+        <div class="session-modal-header">
+          <span class="session-modal-icon">⏳</span>
+          <h3>Sesión por expirar</h3>
+        </div>
+        <div class="session-modal-body">
+          <p>Tu sesión se cerrará automáticamente en 2 minutos debido a inactividad.</p>
+          <p class="session-modal-hint">¿Deseas continuar trabajando y mantener tu sesión activa?</p>
+        </div>
+        <div class="session-modal-footer">
+          <button class="session-btn btn-secondary" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+          <button class="session-btn btn-primary" type="button" (click)="extenderSesion()">Continuar trabajando</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

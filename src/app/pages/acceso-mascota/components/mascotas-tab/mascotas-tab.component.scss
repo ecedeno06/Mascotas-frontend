@@ -1,0 +1,21 @@
+@use '../../acceso-mascota.shared';
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.mascot-table {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-color);
+  
+  .table-row.selected {
+    background-color: rgba(var(--primary-rgb), 0.05);
+    border-left: 4px solid var(--primary-color);
+  }
+}
+
+.pet-details-container {
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+}

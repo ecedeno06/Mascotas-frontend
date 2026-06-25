@@ -1,0 +1,153 @@
+<main class="layout animate-in">
+  <section class="main-card">
+    <div class="panel">
+
+      <div class="panel-header">
+        <p class="eyebrow">Nueva Afiliación</p>
+        <h2>Vincular Mascota y Propietario</h2>
+        <p>Busqueda por Mascota, propietario, correo , teléfono. Si no existe, podrá registrarlo en la red.</p>
+      </div>
+
+      <div class="search-section">
+        <label class="form-field">
+          <span>Correo del propietario</span>
+          <div class="input-with-action">
+            <input
+              type="text"
+              [(ngModel)]="emailBusqueda"
+              placeholder="Ej: nuevo.propietario@email.com"
+            />
+            <button
+              class="primary-btn"
+              type="button"
+              [disabled]="!puedeBuscar()"
+              (click)="buscarPropietario()"
+            >
+              Buscar
+            </button>
+          </div>
+        </label>
+      </div>
+
+      @if (haBuscado()) {
+        <div class="registration-form animate-in">
+          @if (!propietarioEncontrado()) {
+            <section class="form-section highlight">
+              <h3>Registro de Nuevo Propietario</h3>
+              <p class="small-text">Este correo no está en la red. Complete los datos para invitarlo.</p>
+              
+              <div class="grid">
+                <label class="form-field">
+                  <span>Nombre completo</span>
+                  <input type="text" [(ngModel)]="nombrePropietario" placeholder="Nombre del propietario" />
+                </label>
+                <label class="form-field">
+                  <span>Correo electrónico</span>
+                  <input type="email" [(ngModel)]="emailBusqueda" placeholder="Ej: nuevo.propietario@email.com" />
+                </label>
+                <label class="form-field">
+                  <span>Celular</span>
+                  <input type="text" [(ngModel)]="telefonoPropietario" placeholder="Ej: +57 300 0000000" />
+                </label>
+                <label class="form-field">
+                  <span>Teléfono de casa (opcional)</span>
+                  <input type="text" [(ngModel)]="telefonoCasaPropietario" placeholder="Ej: 253-5353" />
+                </label>
+              </div>
+
+              <div class="invitation-details">
+                <div class="info-item"><span>Token de invitación</span><strong>{{ tokenSimulado() }}</strong></div>
+                <div class="info-item"><span>Password temporal</span><strong>{{ passwordTemporal() }}</strong></div>
+              </div>
+            </section>
+          } @else {
+            <div class="alert success">
+              Propietario encontrado: <strong>{{ propietarioEncontrado()?.nombre }} ({{ propietarioEncontrado()?.correoMasked }} - Tel: {{ propietarioEncontrado()?.telefonoMasked }})</strong>
+            </div>
+          }
+
+          <section class="form-section pet-form">
+            <h3>Datos de la Mascota</h3>
+            <div class="grid">
+              <label class="form-field">
+                <span>Nombre</span>
+                <input type="text" [(ngModel)]="nombreMascota" placeholder="Nombre de la mascota" />
+              </label>
+              <label class="form-field">
+                <span>Microchip (opcional)</span>
+                <input type="text" [(ngModel)]="microchipMascota" placeholder="Ej: MICRO-000000" />
+              </label>
+              <label class="form-field">
+                <span>Especie</span>
+                <select [(ngModel)]="especieMascota">
+                  <option value="" disabled selected>Seleccione una especie</option>
+                  @for (especie of todasLasEspecies(); track especie.id_especie) {
+                    <option [value]="especie.id_especie">{{ especie.nombre_especie }}</option>
+                  }
+                </select>
+              </label>
+              <label class="form-field">
+                <span>Sexo</span>
+                <select [(ngModel)]="sexoMascota">
+                   <option value="Macho">Macho</option>
+                   <option value="Hembra">Hembra</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-field">
+              <span>Raza</span>
+              <div class="searchable-select-wrapper">
+                 <input
+                  #razaInput
+                  type="text"
+                  [placeholder]="razaMascota() ? razaMascota() : 'Seleccione o busque una raza'"
+                  [value]="filtroRaza()"
+                  (input)="onRazaSearchInput($event)"
+                  (focus)="abrirDropdownRaza()"
+                  class="searchable-select-input"
+                />
+                <span class="dropdown-arrow" [class.open]="mostrarDropdownRaza()" (click)="toggleDropdownRaza($event)">▼</span>
+                
+                @if (mostrarDropdownRaza()) {
+                  <ul class="dropdown-list">
+                    @if (razasFiltradas().length === 0) {
+                      <li class="no-results">No se encontraron razas</li>
+                    } @else {
+                      @for (raza of razasFiltradas(); track raza.id_raza) {
+                        <li 
+                          [class.selected]="raza.descripcion === razaMascota()"
+                          (click)="seleccionarRaza(raza.descripcion); razaInput.blur(); $event.stopPropagation()"
+                        >
+                          {{ raza.descripcion }}
+                        </li>
+                      }
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button class="primary-btn" type="button" [disabled]="!formularioValido()" (click)='registrarTodo()'>
+              Completar Afiliación
+            </button>
+            <button class="secondary-btn" type="button" (click)="reiniciar()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <aside class="side-panel">
+    <h3>Proceso de Invitación</h3>
+    <ul>
+      <li>Si el propietario es nuevo, recibirá un correo con su acceso.</li>
+      <li>Deberá usar el token para validar su identidad.</li>
+      <li>Se le asignará una contraseña temporal para su primer ingreso.</li>
+      <li>Una vez acepte, la mascota quedará vinculada automáticamente.</li>
+    </ul>
+  </aside>
+</main>

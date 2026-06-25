@@ -1,0 +1,74 @@
+' https://www.plantuml.com/plantuml/uml/SyfFKj2rKt3CoKnELR1Io4ZDoSa70000
+
+@startuml VetRed OTP Flow
+
+title Flujo de acceso a historia clínica — VetRed OTP
+
+actor       Veterinario          as V
+participant AfiliacionOtp        as OTP
+participant MascotaAccessService as SVC
+participant SpeechRecognitionSvc as SR
+
+== paso: busqueda ==
+
+opt búsqueda por voz
+  V   -> OTP : activarBusquedaVoz()
+  OTP -> SR  : iniciarReconocimiento()
+  SR --> OTP : texto reconocido
+end
+
+V   -> OTP : criterioBusqueda.set(texto)
+V   -> OTP : buscarMascota()
+OTP -> SVC  : buscarMascota(criterio)
+SVC --> OTP : ResultadoBusqueda
+
+alt coincidencia encontrada
+  note right of OTP : mascota.set()\npropietario.set()\npasoActual = coincidencia
+else no encontrada
+  note right of OTP : mensajeBusqueda.set(error)
+end
+
+== paso: coincidencia ==
+
+V   -> OTP : solicitarOtp()
+OTP -> SVC  : enviarOtp()
+SVC --> OTP : { otpDemo, emailDestino }
+note right of OTP : pasoActual = otp-enviado
+
+== paso: otp-enviado ==
+
+V   -> OTP : otpIngresado.set(código)
+V   -> OTP : validarOtp()
+OTP -> SVC  : validarOtp(otpIngresado)
+SVC --> OTP : boolean válido
+
+alt OTP válido
+  OTP -> SVC  : obtenerInformacionCompartida()
+  SVC --> OTP : InformacionCompartida
+  OTP -> SVC  : crearConsentimiento(mascotaId, propietarioId)
+  OTP -> SVC  : crearAuditoria('autorizado')
+  note right of OTP : pasoActual = autorizado
+else OTP inválido
+  OTP -> SVC  : crearAuditoria('rechazado')
+  note right of OTP : pasoActual = rechazado
+end
+
+== paso: autorizado ==
+
+OTP --> V : muestra consentimiento
+OTP --> V : muestra InformacionCompartida
+OTP --> V : muestra AuditoriaAcceso
+
+== op. adicionales ==
+
+opt reintentar tras rechazo
+  V -> OTP : intentarNuevamente()
+  note right of OTP : pasoActual = otp-enviado
+end
+
+opt cancelar / nuevo flujo
+  V -> OTP : reiniciarFlujo()
+  note right of OTP : pasoActual = busqueda
+end
+
+@enduml
