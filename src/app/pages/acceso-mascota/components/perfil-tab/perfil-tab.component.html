@@ -1,0 +1,418 @@
+<div class="perfil-layout animate-in">
+  <div class="perfil-grid">
+    <!-- SECCIÓN FORMULARIO DE PERFIL -->
+    <div class="perfil-main">
+      <div class="card">
+        <div class="card-header">
+          <h3>👤 Datos Personales</h3>
+          <p class="card-desc">Actualiza tu información básica de contacto en el sistema.</p>
+        </div>
+
+        <div class="card-content">
+          @if (successMsg()) {
+            <div class="alert success animate-in" style="margin-bottom: 1.5rem;">
+              {{ successMsg() }}
+            </div>
+          }
+          @if (errorMsg() && !showQrSetup() && !showOtpDisable()) {
+            <div class="alert danger animate-in" style="margin-bottom: 1.5rem;">
+              {{ errorMsg() }}
+            </div>
+          }
+
+          <form (submit)="$event.preventDefault(); guardarPerfil()" class="form-flow">
+            <label class="form-field">
+              <span>Nombre Completo</span>
+              <input
+                type="text"
+                [ngModel]="nombre()"
+                (ngModelChange)="nombre.set($event)"
+                name="nombre"
+                required
+                [disabled]="loading()"
+                placeholder="Escribe tu nombre"
+              />
+            </label>
+
+            <label class="form-field">
+              <span>Correo Electrónico (Solo Lectura)</span>
+              <input
+                type="email"
+                [ngModel]="email()"
+                name="email"
+                disabled
+                class="readonly-input"
+              />
+            </label>
+
+            <div class="form-field">
+              <span class="field-title">Direcciones Registradas</span>
+              <div class="phones-dynamic-list">
+                @for (dir of direccionList(); track $index) {
+                  <div class="phone-row animate-in">
+                    <select
+                      [ngModel]="dir.tipo"
+                      (ngModelChange)="dir.tipo = $event"
+                      [name]="'dir-tipo-' + $index"
+                      class="phone-select"
+                      [disabled]="loading()"
+                    >
+                      <option value="casa">🏠 Casa</option>
+                      <option value="trabajo">🏢 Trabajo</option>
+                      <option value="otro">📍 Otro</option>
+                    </select>
+
+                    <input
+                      type="text"
+                      [ngModel]="dir.detalle"
+                      (ngModelChange)="dir.detalle = $event"
+                      [name]="'dir-detalle-' + $index"
+                      placeholder="Dirección completa"
+                      class="phone-input"
+                      [disabled]="loading()"
+                    />
+
+                    <button
+                      type="button"
+                      class="delete-phone-btn"
+                      (click)="eliminarDireccion($index)"
+                      [disabled]="loading()"
+                      title="Eliminar dirección"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="secondary-btn add-phone-btn"
+                (click)="agregarDireccion()"
+                [disabled]="loading()"
+                style="margin-top: 0.75rem;"
+              >
+                ➕ Agregar Dirección
+              </button>
+            </div>
+
+            <div class="form-field">
+              <span class="field-title">Teléfonos de Contacto</span>
+              <div class="phones-dynamic-list">
+                @for (tel of telefonosList(); track $index) {
+                  <div class="phone-row animate-in">
+                    <select
+                      [ngModel]="tel.tipo"
+                      (ngModelChange)="tel.tipo = $event"
+                      [name]="'tel-tipo-' + $index"
+                      class="phone-select"
+                      [disabled]="loading()"
+                    >
+                      <option value="celular">📱 Celular</option>
+                      <option value="casa">🏠 Casa</option>
+                      <option value="oficina">🏢 Oficina</option>
+                      <option value="otro">📞 Otro</option>
+                    </select>
+
+                    <input
+                      type="text"
+                      [ngModel]="tel.numero"
+                      (ngModelChange)="tel.numero = $event"
+                      [name]="'tel-numero-' + $index"
+                      placeholder="Número de teléfono"
+                      class="phone-input"
+                      [disabled]="loading()"
+                    />
+
+                    <button
+                      type="button"
+                      class="delete-phone-btn"
+                      (click)="eliminarTelefono($index)"
+                      [disabled]="loading()"
+                      title="Eliminar teléfono"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="secondary-btn add-phone-btn"
+                (click)="agregarTelefono()"
+                [disabled]="loading()"
+                style="margin-top: 0.75rem;"
+              >
+                ➕ Agregar Teléfono
+              </button>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1.5rem;">
+              <button
+                type="submit"
+                class="primary-btn"
+                [disabled]="!canSavePerfil() || loading()"
+              >
+                {{ loading() ? 'Guardando...' : 'Guardar Cambios' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN SEGURIDAD / 2FA -->
+    <div class="perfil-aside">
+      <div class="card">
+        <div class="card-header">
+          <h3>🛡️ Seguridad y Acceso</h3>
+          <p class="card-desc">Administra el doble factor de seguridad para proteger tu cuenta.</p>
+        </div>
+
+        <div class="card-content">
+          <!-- 1. VISTA DE ESTADO DEL 2FA -->
+          @if (!showQrSetup() && !showOtpDisable()) {
+            <div class="security-status text-center">
+              <span class="shield-icon" [class.secured]="twoFactorEnabled()">
+                {{ twoFactorEnabled() ? '🔒' : '🔓' }}
+              </span>
+              
+              <h4 style="margin-top: 1rem; margin-bottom: 0.5rem;">
+                Autenticación de Doble Factor (2FA)
+              </h4>
+
+              <div class="badge-status" [class.secured]="twoFactorEnabled()">
+                {{ twoFactorEnabled() ? 'ACTIVADO' : 'DESACTIVADO' }}
+              </div>
+
+              <p class="section-desc" style="margin-top: 1rem; margin-bottom: 2rem;">
+                {{ twoFactorEnabled() 
+                  ? 'Tu cuenta está protegida. Al iniciar sesión se solicitará un código dinámico.' 
+                  : 'Tu cuenta es vulnerable. Te recomendamos activar el Doble Factor para mayor protección.' 
+                }}
+              </p>
+
+              <div class="actions-2fa">
+                @if (twoFactorEnabled()) {
+                  <button
+                    type="button"
+                    class="danger-btn full-width"
+                    (click)="iniciarDesactivacion()"
+                    [disabled]="loading()"
+                  >
+                    Desactivar Doble Factor
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="accent-btn full-width"
+                    (click)="iniciarEnrolamiento()"
+                    [disabled]="loading()"
+                  >
+                    Activar Doble Factor
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- 2. DIAGRAMA QR PARA ACTIVACIÓN (SETUP) -->
+          @if (showQrSetup()) {
+            <form (submit)="$event.preventDefault(); activar2FA()" class="form-flow text-center animate-in">
+              <h4>Configurando Doble Factor</h4>
+              
+              @if (errorMsg()) {
+                <div class="alert danger animate-in" style="margin-bottom: 1rem;">
+                  {{ errorMsg() }}
+                </div>
+              }
+
+              <p class="section-desc" style="margin-bottom: 1rem;">
+                Escanea el código QR con tu App Autenticadora (Google/Microsoft Authenticator):
+              </p>
+
+              <div class="qr-container">
+                <img [src]="qrCode()" alt="Código QR Enrolamiento" class="qr-img">
+              </div>
+
+              <p class="section-desc" style="margin-bottom: 1.5rem;">
+                Clave manual alternativa:<br>
+                <code class="secret-key">{{ secretKey() }}</code>
+              </p>
+
+              <label class="form-field text-left">
+                <span>Código de Verificación (6 dígitos)</span>
+                <input
+                  type="text"
+                  [ngModel]="confirmCode()"
+                  (ngModelChange)="confirmCode.set($event)"
+                  name="confirmCode"
+                  placeholder="000000"
+                  maxlength="6"
+                  required
+                  [disabled]="loading()"
+                  autocomplete="off"
+                  class="otp-input text-center"
+                />
+              </label>
+
+              <div class="actions vertical" style="margin-top: 1.5rem;">
+                <button
+                  type="submit"
+                  class="accent-btn full-width"
+                  [disabled]="!canSubmitConfirm2fa() || loading()"
+                >
+                  {{ loading() ? 'Verificando...' : 'Confirmar y Activar' }}
+                </button>
+                <button
+                  type="button"
+                  class="cancel-btn full-width"
+                  (click)="cancelarActivacion()"
+                  [disabled]="loading()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          }
+
+          <!-- 3. DIÁLOGO DE CONFIRMACIÓN PARA DESACTIVACIÓN -->
+          @if (showOtpDisable()) {
+            <form (submit)="$event.preventDefault(); desactivar2FA()" class="form-flow text-center animate-in">
+              <h4>⚠️ Desactivar Doble Factor</h4>
+
+              @if (errorMsg()) {
+                <div class="alert danger animate-in" style="margin-bottom: 1rem;">
+                  {{ errorMsg() }}
+                </div>
+              }
+
+              <p class="section-desc" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+                Por motivos de seguridad, ingresa el código de 6 dígitos de tu app autenticadora para confirmar la desactivación del 2FA.
+              </p>
+
+              <label class="form-field text-left">
+                <span>Código OTP actual</span>
+                <input
+                  type="text"
+                  [ngModel]="disableCode()"
+                  (ngModelChange)="disableCode.set($event)"
+                  name="disableCode"
+                  placeholder="000000"
+                  maxlength="6"
+                  required
+                  [disabled]="loading()"
+                  autocomplete="off"
+                  class="otp-input text-center"
+                />
+              </label>
+
+              <div class="actions vertical" style="margin-top: 1.5rem;">
+                <button
+                  type="submit"
+                  class="danger-btn full-width"
+                  [disabled]="!canSubmitDisable2fa() || loading()"
+                >
+                  {{ loading() ? 'Desactivando...' : 'Confirmar Desactivación' }}
+                </button>
+                <button
+                  type="button"
+                  class="cancel-btn full-width"
+                  (click)="cancelarDesactivacion()"
+                  [disabled]="loading()"
+                >
+                  Cancelar y Mantener Protegido
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+
+      <!-- SECCIÓN CAMBIO DE CONTRASEÑA -->
+      <div class="card" style="margin-top: 1rem;">
+        <div class="card-header">
+          <h3>🔑 Cambiar Contraseña</h3>
+          <p class="card-desc">Actualiza tu contraseña de acceso ingresando la actual.</p>
+        </div>
+        <div class="card-content">
+          @if (passwordSuccessMsg()) {
+            <div class="alert success animate-in" style="margin-bottom: 1.5rem;">
+              {{ passwordSuccessMsg() }}
+            </div>
+          }
+          @if (passwordErrorMsg()) {
+            <div class="alert danger animate-in" style="margin-bottom: 1.5rem;">
+              {{ passwordErrorMsg() }}
+            </div>
+          }
+
+          <form (submit)="$event.preventDefault(); cambiarPassword()" class="form-flow">
+            <label class="form-field">
+              <span>Contraseña Actual</span>
+              <input
+                type="password"
+                [ngModel]="passwordActual()"
+                (ngModelChange)="passwordActual.set($event)"
+                name="passwordActual"
+                required
+                [disabled]="passwordLoading()"
+                placeholder="Escribe tu contraseña actual"
+              />
+            </label>
+
+            <label class="form-field">
+              <span>Nueva Contraseña</span>
+              <input
+                type="password"
+                [ngModel]="nuevoPassword()"
+                (ngModelChange)="nuevoPassword.set($event)"
+                name="nuevoPassword"
+                required
+                [disabled]="passwordLoading()"
+                placeholder="Nueva contraseña"
+              />
+            </label>
+
+            <label class="form-field">
+              <span>Confirmar Nueva Contraseña</span>
+              <input
+                type="password"
+                [ngModel]="confirmarPassword()"
+                (ngModelChange)="confirmarPassword.set($event)"
+                name="confirmarPassword"
+                required
+                [disabled]="passwordLoading()"
+                placeholder="Repite la nueva contraseña"
+              />
+            </label>
+
+            @if (nuevoPassword() && confirmarPassword() && nuevoPassword() !== confirmarPassword()) {
+              <div class="alert danger animate-in" style="margin-top: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; padding: 0.5rem 1rem;">
+                Las contraseñas no coinciden.
+              </div>
+            }
+
+            <div class="actions vertical" style="margin-top: 1.5rem;">
+              <button
+                type="submit"
+                class="accent-btn full-width"
+                [disabled]="!canChangePassword() || passwordLoading()"
+              >
+                {{ passwordLoading() ? 'Cambiando...' : 'Actualizar Contraseña' }}
+              </button>
+              <button
+                type="button"
+                class="cancel-btn full-width"
+                (click)="cancelarCambioPassword()"
+                [disabled]="passwordLoading()"
+                style="margin-top: 0.5rem;"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -19,6 +19,14 @@
 
   --glass-bg: rgba(15, 23, 42, 0.8);
   --glass-border: rgba(148, 163, 184, 0.15);
+
+  /* Cancel Button Variables (Dark Mode) */
+  --cancel-color: #f87171;
+  --cancel-bg: rgba(239, 68, 68, 0.08);
+  --cancel-border: rgba(239, 68, 68, 0.35);
+  --cancel-hover-bg: rgba(239, 68, 68, 0.18);
+  --cancel-hover-border: #ef4444;
+  --cancel-hover-glow: rgba(239, 68, 68, 0.2);
 }
 
 :root.light-theme {
@@ -42,6 +50,14 @@
 
   --glass-bg: rgba(255, 255, 255, 0.85);
   --glass-border: rgba(100, 116, 139, 0.12);
+
+  /* Cancel Button Variables (Light Mode) */
+  --cancel-color: #dc2626;
+  --cancel-bg: rgba(220, 38, 38, 0.05);
+  --cancel-border: rgba(220, 38, 38, 0.35);
+  --cancel-hover-bg: #dc2626;
+  --cancel-hover-border: #dc2626;
+  --cancel-hover-glow: rgba(220, 38, 38, 0.25);
 }
 
 * {

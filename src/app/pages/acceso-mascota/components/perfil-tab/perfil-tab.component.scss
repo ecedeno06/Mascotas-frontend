@@ -1,0 +1,345 @@
+@use '../../acceso-mascota.shared';
+
+.perfil-layout {
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.perfil-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  padding: 2rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.card-header {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 750;
+    color: var(--text-main);
+  }
+
+  .card-desc {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+}
+
+.card-content {
+  flex: 1;
+}
+
+.readonly-input {
+  background: rgba(var(--text-muted-rgb, 100, 100, 100), 0.08) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed;
+  border-color: var(--border-color) !important;
+}
+
+.text-left {
+  text-align: left;
+}
+
+// ── Seguridad y 2FA ──────────────────────────────────────────
+.security-status {
+  padding: 1.5rem 0;
+}
+
+.shield-icon {
+  font-size: 3.5rem;
+  display: inline-block;
+  animation: float 3s ease-in-out infinite;
+  filter: grayscale(1);
+  opacity: 0.7;
+
+  &.secured {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+.badge-status {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+
+  &.secured {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+  }
+}
+
+.qr-container {
+  display: flex;
+  justify-content: center;
+  margin-block: 1rem;
+}
+
+.qr-img {
+  background: white;
+  padding: 6px;
+  border-radius: 12px;
+  width: 150px;
+  height: 150px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.secret-key {
+  font-family: monospace;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  color: var(--accent-color, #10b981);
+  font-size: 0.9rem;
+}
+
+.otp-input {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 2px;
+  border-color: var(--primary-color) !important;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+// ── Botones y Acciones ───────────────────────────────────────
+.danger-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  background: #ef4444;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #dc2626;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.accent-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  background: #10b981;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #059669;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-raised, rgba(255, 255, 255, 0.05));
+  color: var(--text-main);
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// ── Lista Dinámica de Teléfonos ──────────────────────────────
+.field-title {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.phones-dynamic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.phone-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+}
+
+.phone-select {
+  flex: 0 0 130px;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised, #1b2138);
+  color: var(--text-main);
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: var(--primary-color);
+  }
+}
+
+.phone-input {
+  flex: 1;
+}
+
+.delete-phone-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.15);
+    transform: scale(1.08);
+  }
+}
+
+.add-phone-btn {
+  justify-content: flex-start;
+  width: fit-content;
+  font-size: 0.85rem;
+  padding: 0.6rem 1.25rem;
+}
+
+// Override compact styles for side panel cards
+.perfil-aside {
+  .card {
+    padding: 1.25rem;
+    height: auto; // Allow cards to wrap naturally instead of stretching
+  }
+
+  .card-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .security-status {
+    padding: 0.5rem 0;
+  }
+
+  .shield-icon {
+    font-size: 2.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .section-desc {
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .form-field {
+    margin: 0.75rem 0;
+    
+    span {
+      font-size: 0.75rem;
+    }
+    
+    input {
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+    }
+  }
+
+  .accent-btn, .danger-btn, .secondary-btn, .cancel-btn {
+    padding: 0.7rem 1.25rem;
+    font-size: 0.85rem;
+    border-radius: 10px;
+  }
+
+  .actions.vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+}
+
+

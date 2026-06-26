@@ -103,8 +103,7 @@ export class LoginComponent {
         this.currentStep.set('select-rol');
       } else {
         if (data.token) {
-          this.activeSessionData.set({ token: data.token, usuario: data.usuario, expiresIn: data.expiresIn });
-          this.currentStep.set('prompt-enable');
+          this.finalizarYGuardarSesion(data.token, data.usuario, data.expiresIn);
         }
       }
     } catch (error: any) {
@@ -137,9 +136,7 @@ export class LoginComponent {
         this.rolesDisponibles.set(data.roles ?? []);
         this.currentStep.set('select-rol');
       } else if (data.success && data.token) {
-        this.activeSessionData.set({ token: data.token, usuario: data.usuario, expiresIn: data.expiresIn });
-        // No tiene 2FA activado. Preguntar si desea activarlo
-        this.currentStep.set('prompt-enable');
+        this.finalizarYGuardarSesion(data.token, data.usuario, data.expiresIn);
       }
     } catch (error: any) {
       this.errorMsg.set(error.message || 'Código OTP inválido o expirado');
@@ -172,9 +169,7 @@ export class LoginComponent {
         this.rolesDisponibles.set(data.roles ?? []);
         this.currentStep.set('select-rol');
       } else if (data.success && data.token) {
-        this.activeSessionData.set({ token: data.token, usuario: data.usuario, expiresIn: data.expiresIn });
-        // Ya tiene 2FA activado. Preguntar si desea desactivarlo
-        this.currentStep.set('prompt-disable');
+        this.finalizarYGuardarSesion(data.token, data.usuario, data.expiresIn);
       }
     } catch (error: any) {
       this.errorMsg.set(error.message || 'Código de seguridad de 2FA incorrecto');
@@ -329,15 +324,9 @@ export class LoginComponent {
       });
       const data = await this.handleJsonResponse(response);
       if (data.success && data.token) {
-        this.activeSessionData.set({ token: data.token, usuario: data.usuario, expiresIn: data.expiresIn });
         this.rolesDisponibles.set([]);
         this.rolSeleccionado.set(null);
-        // Ir al flujo de 2FA prompt (siguiente paso normal)
-        if (data.usuario && data.usuario.twoFactorEnabled) {
-          this.currentStep.set('prompt-disable');
-        } else {
-          this.currentStep.set('prompt-enable');
-        }
+        this.finalizarYGuardarSesion(data.token, data.usuario, data.expiresIn);
       }
     } catch (error: any) {
       this.errorMsg.set(error.message || 'Error al seleccionar el rol');
